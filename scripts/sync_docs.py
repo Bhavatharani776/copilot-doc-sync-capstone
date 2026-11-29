@@ -18,6 +18,8 @@ from typing import Iterable
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_AST_NODES = 100_000
 MAX_NESTING_DEPTH = 100
+MANAGED_START = "<!-- doc-sync:managed-start -->"
+MANAGED_END = "<!-- doc-sync:managed-end -->"
 
 SECRET_PATTERNS = (
     re.compile(
@@ -68,7 +70,10 @@ def scrub_report_value(value: object) -> object:
     if isinstance(value, list):
         return [scrub_report_value(item) for item in value]
     if isinstance(value, dict):
-        return {key: scrub_report_value(item) for key, item in value.items()}
+        return {
+            scrub_secrets(str(key)): scrub_report_value(item)
+            for key, item in value.items()
+        }
     return value
 
 
@@ -272,6 +277,110 @@ def iter_python_files(paths: Iterable[Path]) -> Iterable[Path]:
             raise InputValidationError(f"input path does not exist: {path}")
 
 
+def generate_markdown(report: dict[str, object]) -> str:
+    """Render a deterministic, scrubbed Markdown API summary."""
+    report = scrub_report_value(report)
+    if not isinstance(report, dict):
+        raise InputValidationError("Markdown report must be a JSON object")
+
+    files = report.get("files", [])
+    if not isinstance(files, list):
+        raise InputValidationError("Markdown report 'files' must be a list")
+
+    lines = ["## Generated API Summary", ""]
+    if not files:
+        lines.append("_No public Python API symbols were found._")
+        lines.append("")
+
+    for file_metadata in files:
+        if not isinstance(file_metadata, dict):
+            continue
+        path = str(file_metadata.get("path", ""))
+        lines.append(f"### `{path}`")
+        lines.append("")
+
+        module_docstring = file_metadata.get("module_docstring")
+        if isinstance(module_docstring, str) and module_docstring:
+            lines.extend([module_docstring, ""])
+
+        symbols = file_metadata.get("symbols", [])
+        if not isinstance(symbols, list):
+            symbols = []
+        for symbol in symbols:
+            if not isinstance(symbol, dict):
+                continue
+            name = str(symbol.get("name", ""))
+            kind = str(symbol.get("kind", ""))
+            lines.append(f"#### {kind.title()} `{name}`")
+            lines.append("")
+
+            if kind == "function":
+                signature = symbol.get("signature")
+                if isinstance(signature, str):
+                    lines.extend(["```python", signature, "```", ""])
+            elif kind == "class":
+                methods = symbol.get("methods", [])
+                if isinstance(methods, list):
+                    public_methods = [
+                        method for method in methods if isinstance(method, dict)
+                    ]
+                    if public_methods:
+                        lines.append("**Methods**")
+                        lines.append("")
+
+            docstring = symbol.get("docstring")
+            if isinstance(docstring, str) and docstring:
+                lines.extend([docstring, ""])
+
+            if kind == "class":
+                methods = symbol.get("methods", [])
+                if isinstance(methods, list):
+                    for method in methods:
+                        if not isinstance(method, dict):
+                            continue
+                        method_name = str(method.get("name", ""))
+                        lines.append(f"##### `{method_name}`")
+                        lines.append("")
+                        signature = method.get("signature")
+                        if isinstance(signature, str):
+                            lines.extend(["```python", signature, "```", ""])
+                        method_docstring = method.get("docstring")
+                        if isinstance(method_docstring, str) and method_docstring:
+                            lines.extend([method_docstring, ""])
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_markdown_report(report: dict[str, object]) -> str:
+    """Compatibility alias for deterministic Markdown report rendering."""
+    return generate_markdown(report)
+
+
+def update_managed_markdown(existing: str, report: dict[str, object]) -> str:
+    """Replace only the managed Markdown section, preserving manual prose."""
+    start_count = existing.count(MANAGED_START)
+    end_count = existing.count(MANAGED_END)
+    if start_count != end_count:
+        raise InputValidationError("Markdown has mismatched managed markers")
+    if start_count > 1:
+        raise InputValidationError("Markdown contains ambiguous managed sections")
+    if start_count == 1:
+        start = existing.index(MANAGED_START)
+        end = existing.index(MANAGED_END)
+        if end < start:
+            raise InputValidationError("Markdown has managed markers in reverse order")
+
+    generated = generate_markdown(report).strip()
+    section = f"{MANAGED_START}\n{generated}\n{MANAGED_END}"
+    if start_count == 1:
+        start = existing.index(MANAGED_START)
+        end = existing.index(MANAGED_END, start) + len(MANAGED_END)
+        return existing[:start] + section + existing[end:]
+
+    separator = "\n\n" if existing.strip() else ""
+    return existing.rstrip() + separator + section + "\n"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Safely extract public Python API metadata using AST parsing."
@@ -291,6 +400,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--pretty",
         action="store_true",
         help="Pretty-print JSON output.",
+    )
+    parser.add_argument(
+        "--markdown-output",
+        type=Path,
+        help="Optional Markdown file to update within doc-sync managed markers.",
     )
     return parser
 
@@ -332,6 +446,23 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     else:
         sys.stdout.write(text + "\n")
+
+    if args.markdown_output:
+        try:
+            if args.markdown_output.is_file():
+                existing = args.markdown_output.read_text(encoding="utf-8")
+            else:
+                existing = ""
+            updated = update_managed_markdown(existing, report)
+            args.markdown_output.parent.mkdir(parents=True, exist_ok=True)
+            args.markdown_output.write_text(updated, encoding="utf-8")
+        except (OSError, UnicodeDecodeError, InputValidationError) as exc:
+            scrubbed_error = scrub_secrets(str(exc))
+            sys.stderr.write(
+                f"error: cannot update Markdown file {args.markdown_output}: "
+                f"{scrubbed_error}\n"
+            )
+            return 1
 
     return 1 if errors else 0
 
