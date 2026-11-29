@@ -1,0 +1,49 @@
+name: Documentation Sync Analysis
+
+on:
+  pull_request:
+  push:
+    paths:
+      - "src/**/*.py"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base revision"
+        required: false
+        default: "HEAD^"
+      head:
+        description: "Head revision"
+        required: false
+        default: "HEAD"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: documentation-sync-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Extract AST documentation metadata
+        run: |
+          python scripts/sync_docs.py src --pretty --output documentation-sync-report.json
+
+      - name: Upload redacted report
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-sync-report
+          path: documentation-sync-report.json
+          retention-days: 7
