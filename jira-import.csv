@@ -1,0 +1,230 @@
+Issue Id,Issue Type,Summary,Description,Priority,Parent,Epic Name,Labels,Labels,Labels,Sprint,Outward issue link (Blocks),Outward issue link (Blocks),Outward issue link (Blocks),Outward issue link (Blocks),Outward issue link (Blocks),Outward issue link (Blocks)
+1,Epic,[DS-1] Close Documentation Drift and Establish Baseline (do first),Epic DS-1 from jira-plan.md.,High,,[DS-1] Close Documentation Drift and Establish Baseline (do first),doc-sync,ds-1,,,,,,,,
+2,Epic,[DS-2] Safe Detection (Phase 0-1),Epic DS-2 from jira-plan.md.,High,,[DS-2] Safe Detection (Phase 0-1),doc-sync,ds-2,,,,,,,,
+3,Epic,[DS-3] Mapping and Markdown Generation (Phase 2),Epic DS-3 from jira-plan.md.,High,,[DS-3] Mapping and Markdown Generation (Phase 2),doc-sync,ds-3,,,,,,,,
+4,Epic,"[DS-4] Checkpoints, Concurrency, Loop Guards (Phase 3)",Epic DS-4 from jira-plan.md.,High,,"[DS-4] Checkpoints, Concurrency, Loop Guards (Phase 3)",doc-sync,ds-4,,,,,,,,
+5,Epic,[DS-5] Secure Workflow (Phase 4),Epic DS-5 from jira-plan.md.,High,,[DS-5] Secure Workflow (Phase 4),doc-sync,ds-5,,,,,,,,
+6,Epic,[DS-6] PR Delivery (MVP boundary) (Phase 5),Epic DS-6 from jira-plan.md.,High,,[DS-6] PR Delivery (MVP boundary) (Phase 5),doc-sync,ds-6,,,,,,,,
+7,Epic,"[DS-7] Direct Delivery (post-MVP, gated) (Phase 6)",Epic DS-7 from jira-plan.md.,High,,"[DS-7] Direct Delivery (post-MVP, gated) (Phase 6)",doc-sync,ds-7,,,,,,,,
+8,Epic,[DS-8] Reporting and Validation (Phases 7-8),Epic DS-8 from jira-plan.md.,High,,[DS-8] Reporting and Validation (Phases 7-8),doc-sync,ds-8,,,,,,,,
+101,Story,[DS-1.1] Commit pending work and add CI test/lint steps,"Acceptance criteria: Pending changes are committed. CI runs `pytest` and `ruff check`. Dev dependencies are pinned in `pyproject.toml`.
+
+Resolves findings in jira-plan.md: G-5, D-7",Highest,1,,doc-sync,ds-1,size-S,Sprint 1,,,,,,
+102,Story,[DS-1.2] Fix the scrubber false positives and add regression tests,"Acceptance criteria: `Args:` entries for token/password/secret_key are preserved. Real assignments, Bearer/JWT, PEM and `ghp_`/`sk-` tokens are still redacted. A fixture covers both classes.
+
+Resolves findings in jira-plan.md: D-1, D-6",Highest,1,,doc-sync,ds-1,size-M,Sprint 1,108,121,,,,
+103,Story,[DS-1.3] Record architecture decisions T0.1,"Acceptance criteria: A decision record answers the 10 items in `design-review.md` section 6, including marker semantics and config trust boundary.
+
+Resolves findings in jira-plan.md: G-9",Highest,1,,doc-sync,ds-1,size-S,Sprint 1,107,115,,,,
+104,Story,[DS-1.4] Reconcile architecture layout with the repo,"Acceptance criteria: The tool moves out of `scripts/` and `src/` is excluded from analysis, or the architecture is amended. The sample source and tool code are separated (for example `examples/` vs `src/doc_sync/`).
+
+Resolves findings in jira-plan.md: G-2",Highest,1,,doc-sync,ds-1,size-S,Sprint 1,109,,,,,
+105,Story,[DS-1.5] Add README and a requirement-to-task traceability matrix; add a status column to the plan,"Acceptance criteria: Every FR/NFR maps to a Jira key and a test.
+
+Resolves findings in jira-plan.md: G-8, G-10",High,1,,doc-sync,ds-1,size-S,Sprint 1,,,,,,
+106,Story,"[DS-1.6] Fix workflow gaps: consume `base`/`head`, add PR path filter, `if: always()` on upload","Acceptance criteria: A Markdown-only PR does not run. A failed parse still uploads the report. Dispatch inputs change the analysed range.
+
+Resolves findings in jira-plan.md: G-3, G-6",Highest,1,,doc-sync,ds-1,size-M,Sprint 1,,,,,,
+107,Story,[DS-2.1] Result/status schema,"Source task T0.4: Define status and result schema for parser, mapping, generation, validation, delivery, and partial-failure outcomes
+Validation criteria: Schema distinguishes success, skipped, ambiguous, conflict, transient, and permanent failure
+
+Notes: success, skipped, ambiguous, conflict, transient and permanent failure
+
+Depends on: DS-1.3",Highest,2,,doc-sync,ds-2,size-S,Sprint 2,112,146,,,,
+108,Story,[DS-2.2] Test fixtures and expected-record corpus,"Source task T0.3: Create representative source fixtures and expected AST/change-model fixtures
+Validation criteria: Fixtures cover docstrings, signatures, public/private symbols, classes, comments, API schema changes, syntax errors, secrets, and large files
+
+Notes: Versioned. Also becomes the accuracy corpus for DS-8.4.
+
+Depends on: DS-1.2",Highest,2,,doc-sync,ds-2,size-M,Sprint 2,149,,,,,
+109,Story,[DS-2.3] Git changed-file/snapshot module,"Source task T1.1: Implement Git changed-file and snapshot module using Git CLI
+Validation criteria: Correct base/head diff, source filtering, deleted-file handling, and no shell argument injection
+
+Notes: Argument arrays only, handles deleted files
+
+Depends on: DS-1.4",Highest,2,,doc-sync,ds-2,size-M,Sprint 2,110,129,,,,
+110,Story,"[DS-2.4] Harden parser limits: pre-parse byte/line cap, timeout, recursion guard","Source task T1.2: Add file, byte, AST-node, nesting, and parser timeout limits
+Validation criteria: Oversized/deep/malformed inputs terminate safely and report a resource limit status
+
+Resolves findings in jira-plan.md: D-5
+
+Depends on: DS-2.3",Highest,2,,doc-sync,ds-2,size-M,Sprint 2,111,151,,,,
+111,Story,"[DS-2.5] Parser v2: structured params/returns, class fields, nested/conditional symbols, `__all__`, dunder policy","Source task T1.3: Implement normalized Python AST parser using `ast.parse`
+Validation criteria: Extracts module/class/function names, public visibility, docstrings, signatures, annotations, defaults, and locations without import/execution
+
+Notes: Output stays AST-only
+
+Resolves findings in jira-plan.md: D-2, D-3, D-4
+
+Depends on: DS-2.4",Highest,2,,doc-sync,ds-2,size-L,Sprint 2,112,,,,,
+112,Story,"[DS-2.6] Base/head change model: add, remove, modify records","Source task T1.4: Implement base/head change model for add, remove, and modify records
+Validation criteria: Renames, parameter changes, return annotations, public additions/removals, and docstring changes become deterministic records
+
+Notes: Covers rename, reorder, return-type change, docstring change
+
+Depends on: DS-2.5, DS-2.1",Highest,2,,doc-sync,ds-2,size-M,Sprint 2,113,114,117,119,123,
+113,Story,[DS-2.7] API/schema adapter interface,"Source task T1.6: Implement API/schema parser adapter interface and initial supported adapter
+Validation criteria: Routes and schema fields produce the same normalized change-model shape as Python AST records
+
+Notes: Does not block the core pipeline
+
+Depends on: DS-2.6",High,2,,doc-sync,ds-2,size-L,,,,,,,
+114,Story,[DS-2.8] Marked doc-comment parser,"Source task T1.7: Implement source-comment documentation parser
+Validation criteria: Explicitly marked documentation comments are detected; ordinary comments and private members are excluded unless configured
+
+Depends on: DS-2.6",High,2,,doc-sync,ds-2,size-M,,,,,,,
+115,Story,[DS-3.1] Config file + loader + mapping overrides,"Source task T2.1: Implement explicit source-to-documentation mapping configuration
+Validation criteria: Explicit mappings override inference and invalid mappings fail clearly
+
+Depends on: DS-1.3",Highest,3,,doc-sync,ds-3,size-M,Sprint 3,116,117,,,,
+116,Story,[DS-3.2] Managed marker parser/section loader,"Source task T2.4: Implement managed Markdown markers and scoped section loader
+Validation criteria: Only configured managed sections can be selected or replaced
+
+Depends on: DS-3.1",Highest,3,,doc-sync,ds-3,size-M,Sprint 3,119,121,,,,
+117,Story,[DS-3.3] Convention-based target inference,"Source task T2.2: Implement convention-based Markdown target inference
+Validation criteria: README, guide, API, and module documentation targets are found for known fixtures
+
+Depends on: DS-2.6, DS-3.1",High,3,,doc-sync,ds-3,size-L,Sprint 3,118,,,,,
+118,Story,[DS-3.4] Ambiguity/unmapped reporting,"Source task T2.3: Implement ambiguity detection and unmapped-change reporting
+Validation criteria: One source change cannot silently modify multiple candidates; skipped cases appear in run status
+
+Depends on: DS-3.3",Highest,3,,doc-sync,ds-3,size-M,Sprint 3,119,,,,,
+119,Story,"[DS-3.5] Deterministic Markdown renderer, populates `docs/api/sample.md` and closes G-1","Source task T2.5: Implement deterministic Markdown renderer for signatures, parameters, return values, and API fields
+Validation criteria: Formatting is stable across repeated runs and preserves manual content outside managed markers
+
+Resolves findings in jira-plan.md: G-1
+
+Depends on: DS-2.6, DS-3.2, DS-3.4",Highest,3,,doc-sync,ds-3,size-L,Sprint 3,120,121,,,,
+120,Story,[DS-3.6] Markdown/diff validator,"Source task T2.8: Implement Markdown/diff validator
+Validation criteria: No edit outside allowlisted files/markers, no duplicate/invalid markers, no hidden executable directives, and no unrelated heading removal
+
+Depends on: DS-3.5",Highest,3,,doc-sync,ds-3,size-L,Sprint 3,123,131,136,149,,
+121,Story,[DS-3.7] LLM formatter with schema-constrained output,"Source task T2.6: Implement LLM formatter adapter with schema-constrained output
+Validation criteria: Provider receives only bounded structured changes/Markdown context; invalid schema or output is rejected
+
+Depends on: DS-3.2, DS-3.5, DS-1.2",High,3,,doc-sync,ds-3,size-L,,122,,,,,
+122,Story,[DS-3.8] Token/cost budgets,"Source task T2.7: Implement prompt context budgets and token/cost accounting
+Validation criteria: Input/output and run limits are enforced before provider calls; over-budget work is skipped or queued
+
+Depends on: DS-3.7",High,3,,doc-sync,ds-3,size-M,,151,,,,,
+123,Story,[DS-4.1] Checkpoint storage,"Source task T3.1: Implement synchronization checkpoint storage by repository, branch, source SHA, and file hash
+Validation criteria: Missing, stale, and out-of-order checkpoints are handled safely; checkpoint advances only after delivery
+
+Depends on: DS-2.6, DS-3.6",Highest,4,,doc-sync,ds-4,size-L,Sprint 4,124,125,126,131,136,147
+124,Story,[DS-4.2] Stale-run / latest-HEAD check,"Source task T3.2: Implement PR base/head stale-run and latest-HEAD checks
+Validation criteria: A PR update during processing rechecks current HEAD and never delivers stale content
+
+Depends on: DS-4.1",Highest,4,,doc-sync,ds-4,size-M,Sprint 4,,,,,,
+125,Story,[DS-4.3] Bot commit and branch loop guards,"Source task T3.3: Implement bot commit and bot branch loop guards
+Validation criteria: Bot-authored commits and designated documentation branches cannot recursively trigger source analysis
+
+Depends on: DS-4.1",Highest,4,,doc-sync,ds-4,size-M,Sprint 4,128,129,,,,
+126,Story,[DS-4.4] Workflow concurrency key,"Source task T3.4: Implement workflow serialization/concurrency key and in-progress policy
+Validation criteria: Concurrent runs for one source/target branch do not race or create duplicate deliveries
+
+Depends on: DS-4.1",Highest,4,,doc-sync,ds-4,size-M,Sprint 4,127,137,,,,
+127,Story,[DS-4.5] Interruption/retry recovery,"Source task T3.5: Implement runner interruption and retry recovery
+Validation criteria: Termination leaves no advanced checkpoint; rerun detects and reuses or reconciles candidate work
+
+Depends on: DS-4.4",High,4,,doc-sync,ds-4,size-M,Sprint 4,,,,,,
+128,Story,[DS-4.6] Circuit breaker,"Source task T3.6: Implement maximum-run and circuit-breaker controls
+Validation criteria: Repeated bot loops automatically stop and emit a failure status
+
+Depends on: DS-4.3",Highest,4,,doc-sync,ds-4,size-S,Sprint 4,,,,,,
+129,Story,[DS-5.1] Source-only triggers,"Source task T4.1: Create source-only push and pull request workflow trigger configuration
+Validation criteria: Markdown-only changes do not run source synchronization; relevant source paths do
+
+Depends on: DS-2.3, DS-4.3",Highest,5,,doc-sync,ds-5,size-M,Sprint 4,130,,,,,
+130,Story,[DS-5.2] Fork-safe read-only analysis job,"Source task T4.2: Create fork-safe read-only analysis job
+Validation criteria: Fork PR analysis has no secrets or write token and does not execute source modules
+
+Depends on: DS-5.1",Highest,5,,doc-sync,ds-5,size-M,Sprint 4,135,,,,,
+131,Story,"[DS-5.3] Trusted delivery job, separate credentials","Source task T4.3: Create trusted delivery job with separate write credentials
+Validation criteria: Delivery job receives structured input only and cannot consume arbitrary source checkout instructions
+
+Depends on: DS-3.6, DS-4.1",Highest,5,,doc-sync,ds-5,size-L,Sprint 4,132,133,,,,
+132,Story,[DS-5.4] Manual dispatch for base/head,"Source task T4.4: Add manual workflow dispatch for branch/commit selection
+Validation criteria: Administrator can select base/head and receives complete run status
+
+Depends on: DS-5.3",High,5,,doc-sync,ds-5,size-M,Sprint 4,,,,,,
+133,Story,[DS-5.5] Per-job least-privilege permissions,"Source task T4.5: Add event-specific least-privilege workflow permissions
+Validation criteria: Read-only fork jobs cannot write; delivery jobs contain only required write permissions
+
+Depends on: DS-5.3",Highest,5,,doc-sync,ds-5,size-M,Sprint 4,150,,,,,
+134,Story,[DS-5.6] Pin Actions to SHAs and lock Python deps,"Source task T4.6: Pin GitHub Actions dependencies and Python lock dependencies
+Validation criteria: CI verifies approved versions/SHAs and locked dependency installation
+
+Resolves findings in jira-plan.md: G-5",Highest,5,,doc-sync,ds-5,size-S,Sprint 2,,,,,,
+135,Story,"[DS-5.7] Secret masking, artifact redaction, log policy","Source task T4.7: Add secret masking, artifact redaction, and log policy
+Validation criteria: Secret fixtures do not appear in logs, artifacts, prompts, or PR text
+
+Depends on: DS-5.2",Highest,5,,doc-sync,ds-5,size-M,Sprint 4,,,,,,
+136,Story,[DS-6.1] Git delivery module,"Source task T5.1: Implement repository delivery module using Git CLI
+Validation criteria: Creates fast-forward branches/commits, never force-pushes, and preserves Markdown-only scope
+
+Depends on: DS-3.6, DS-4.1",Highest,6,,doc-sync,ds-6,size-L,Sprint 5,137,,,,,
+137,Story,[DS-6.2] Canonical docs branch and PR create/update,"Source task T5.2: Implement canonical documentation branch and PR creation/update
+Validation criteria: At most one canonical PR per source run; updated PR uses latest validated diff
+
+Depends on: DS-6.1, DS-4.4",Highest,6,,doc-sync,ds-6,size-L,Sprint 5,138,139,,,,
+138,Story,[DS-6.3] Traceable PR summary and commit trailers,"Source task T5.3: Add traceable PR summary and commit metadata
+Validation criteria: PR lists source SHA, source files, mappings, skipped items, and generator version
+
+Depends on: DS-6.2",Highest,6,,doc-sync,ds-6,size-M,Sprint 5,140,,,,,
+139,Story,[DS-6.4] Conflict detection,"Source task T5.4: Implement conflict detection and manual-resolution status
+Validation criteria: Concurrent Markdown edits are reported and left unresolved; no overwrite
+
+Depends on: DS-6.2",Highest,6,,doc-sync,ds-6,size-M,Sprint 5,,,,,,
+140,Story,[DS-6.5] PR idempotency,"Source task T5.5: Implement PR idempotency
+Validation criteria: Repeated unchanged source state updates or creates no PR/commit content
+
+Depends on: DS-6.3",Highest,6,,doc-sync,ds-6,size-M,Sprint 5,141,150,153,,,
+141,Story,[DS-7.1] Admin-controlled direct config and allowlist,"Source task T6.1: Implement administrator-controlled direct-mode configuration and branch allowlist
+Validation criteria: PR changes cannot enable or expand direct-write targets
+
+Depends on: DS-6.5",Highest,7,,doc-sync,ds-7,size-M,,142,,,,,
+142,Story,[DS-7.2] Protected-environment and branch-protection check,"Source task T6.2: Implement protected-environment approval and branch-protection verification
+Validation criteria: Unapproved/unallowlisted/protected branches are rejected before generation or push
+
+Depends on: DS-7.1",Highest,7,,doc-sync,ds-7,size-M,,143,,,,,
+143,Story,[DS-7.3] Direct commit with conditional push,"Source task T6.3: Implement direct commit, conditional push, and source SHA metadata
+Validation criteria: No commit for unchanged docs; no force push; stale target state is rejected
+
+Depends on: DS-7.2",High,7,,doc-sync,ds-7,size-L,,144,145,,,,
+144,Story,[DS-7.4] Direct-mode loop guard,"Source task T6.4: Implement direct-mode loop guard and [skip ci]-independent bot guard
+Validation criteria: Direct bot commit produces no recursive synchronization run
+
+Depends on: DS-7.3",Highest,7,,doc-sync,ds-7,size-M,,,,,,,
+145,Story,[DS-7.5] Rollback runbook,"Source task T6.5: Document rollback and git revert procedure
+Validation criteria: Revert or corrected-source run restores source-aligned documentation
+
+Depends on: DS-7.3",High,7,,doc-sync,ds-7,size-S,,,,,,,
+146,Story,"[DS-8.1] Run summary, machine and human readable","Source task T7.1: Implement machine-readable and human-readable run summary
+Validation criteria: Summary identifies source/output files, statuses, source SHA, run ID, and failures
+
+Depends on: DS-2.1",Highest,8,,doc-sync,ds-8,size-M,Sprint 5,147,152,,,,
+147,Story,[DS-8.2] Partial-failure transaction and checkpoint rules,"Source task T7.3: Implement partial-failure transaction and checkpoint rules
+Validation criteria: Successful independent files apply atomically; unresolved files never advance checkpoint
+
+Depends on: DS-4.1, DS-8.1",Highest,8,,doc-sync,ds-8,size-L,Sprint 6,148,,,,,
+148,Story,[DS-8.3] Retry classification,"Source task T7.4: Implement retry classification and bounded retries
+Validation criteria: Only transient provider/repository failures retry; deterministic failures do not
+
+Depends on: DS-8.2",Highest,8,,doc-sync,ds-8,size-M,Sprint 6,,,,,,
+149,Story,"[DS-8.4] Accuracy suite, 95% target","Source task T8.6: Operationalize the 95 percent detection accuracy fixture suite
+Validation criteria: Precision/recall/false-positive/false-negative report meets >=95 percent detection for the versioned fixture corpus
+
+Depends on: DS-2.2, DS-3.6",Highest,8,,doc-sync,ds-8,size-L,Sprint 6,,,,,,
+150,Story,"[DS-8.5] Integration, security, concurrency test suites [T8.2-T8.4]","Depends on: DS-6.5, DS-5.5",Highest,8,,doc-sync,ds-8,size-L,Sprint 6,,,,,,
+151,Story,"[DS-8.6] 1,000-file benchmark, P95 < 5 min","Source task T8.5: Build 1,000-file benchmark fixture and measure P95 runtime
+Validation criteria: P95 is under 5 minutes or a tested queue/defer mode is documented
+
+Depends on: DS-2.4, DS-3.8",High,8,,doc-sync,ds-8,size-M,,,,,,,
+152,Story,[DS-8.7] Metrics and correlation IDs,"Source task T7.2: Implement structured metrics and correlation IDs
+Validation criteria: Detection, mapping, generation, delivery, conflict, and provider latency are traceable
+
+Depends on: DS-8.1",High,8,,doc-sync,ds-8,size-M,,,,,,,
+153,Story,[DS-8.8] Operator runbook,"Source task T8.7: Add documentation and operator runbook
+Validation criteria: Admin can configure mappings, direct mode, rollback, and resolve conflicts
+
+Depends on: DS-6.5",High,8,,doc-sync,ds-8,size-S,,,,,,,
