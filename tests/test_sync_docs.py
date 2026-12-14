@@ -82,10 +82,25 @@ class SyncDocsTests(unittest.TestCase):
             with self.assertRaises(InputValidationError):
                 parse_python_source(invalid)
 
+            missing = Path(directory) / "missing.py"
+            with self.assertRaises(InputValidationError):
+                parse_python_source(missing)
+
             oversized = Path(directory) / "oversized.py"
             oversized.write_text("x = '" + ("a" * 3000000) + "'", encoding="utf-8")
             with self.assertRaises(InputValidationError):
                 parse_python_source(oversized)
+
+    def test_missing_docstrings_and_fields_are_reported_as_null(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "minimal.py"
+            path.write_text("def undocumented(value):\n" "    return value\n", encoding="utf-8")
+
+            result = parse_python_source(path)
+            symbol = result["symbols"][0]
+            self.assertIsNone(symbol["docstring"])
+            self.assertIn("value", symbol["signature"])
+            self.assertNotIn("Not Found", json.dumps(result))
 
     def test_cli_writes_json_report(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -107,6 +122,29 @@ class SyncDocsTests(unittest.TestCase):
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertGreaterEqual(len(report["files"]), 2)
             self.assertEqual(report["errors"], [])
+
+    def test_cli_continues_after_a_missing_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "report.json"
+            missing = Path(directory) / "missing"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "sync_docs.py"),
+                    str(ROOT / "src" / "calculator.py"),
+                    str(missing),
+                    "--output",
+                    str(output),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 1)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(len(report["files"]), 1)
+            self.assertEqual(report["errors"][0]["path"], str(missing.as_posix()))
 
 
 if __name__ == "__main__":
